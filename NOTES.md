@@ -1,0 +1,9 @@
+- Broke: min_years took the LAST number ("0-2 yrs" -> 2, so those freshers were dropped); it now takes the first.
+- Broke: normalize_city compared aliases case-sensitively ("bangalore"/"Bangalore"/"PUNE"); now lowercased before lookup.
+- Broke: dedupe key was case-sensitive and used raw city, so "DATA ANALYST"/"pune" copies stayed; key is now cleaned company+title+normalized city (url ignored, so utm copies go too).
+- Changed: added search(jobs, city, role_contains, fresher_only) in feed.py; it dedupes, normalizes city, filters, sorts newest first.
+- Changed: app.py (Flask) serves GET /jobs?city=&q=&fresher_only=; added tests/test_search_api.py. Original tests untouched.
+- Threw away: a separate frontend (only one track asked), a database/caching (325 rows, not needed), fuzzy search (title substring is enough).
+- Could not do: deploy (no network where I worked). Start command: gunicorn app:app. Also I could not install pytest there, so I ran the tests with a tiny manual runner; please run pytest -q yourself.
+- Limits: q searches title only; "Remote" is treated as a city; posts with no number in experience are treated as not-fresher.
+- Counts: 325 posts -> 231 after dedupe -> 164 freshers.
